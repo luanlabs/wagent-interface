@@ -12,4 +12,5 @@ export enum Pages {
 
 export enum ExternalLinks {
   LANDING = 'https://wagent.app',
+  DOCS = 'https://docs.wagent.app',
 }

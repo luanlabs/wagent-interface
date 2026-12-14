@@ -1,47 +1,29 @@
 'use client';
 
-import { useEffect } from 'react';
 import { PieChart, Pie, Cell } from 'recharts';
 
 import { DonutChartDataType } from '@/models';
 
 interface CDonutChartProps {
-  chartData: (data: DonutChartDataType[]) => void;
+  data: DonutChartDataType[];
 }
 
-const pieData = [
-  { name: 'XLM', value: 12 },
-  { name: 'DAI', value: 9 },
-  { name: 'USDC', value: 6 },
-  { name: 'USDT', value: 4 },
-  { name: 'ETH', value: 3 },
-];
+const COLORS = ['#00C17E', '#6938EF', '#D0D5DD', '#026AA2', '#F79009'];
 
-const CDonutChart = ({ chartData }: CDonutChartProps) => {
-  useEffect(() => {
-    const updatedChartData = pieData.map((entry) => ({
-      value: entry.value,
-      name: entry.name,
-    }));
-
-    chartData(updatedChartData);
-  }, [chartData]);
-
-  const COLORS = ['#00C17E', '#6938EF', '#D0D5DD', '#026AA2', '#F79009'];
-
+const CDonutChart = ({ data }: CDonutChartProps) => {
   return (
     <div>
       <PieChart width={170} height={170}>
         <Pie
-          data={pieData}
+          data={data}
           innerRadius={60}
           outerRadius={80}
           cornerRadius={3}
           paddingAngle={3}
           dataKey="value"
         >
-          {pieData.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+          {data.map(({ name }, index) => (
+            <Cell key={name} fill={COLORS[index % COLORS.length]} />
           ))}
         </Pie>
       </PieChart>

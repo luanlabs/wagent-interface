@@ -1,13 +1,12 @@
 import Cookies from 'js-cookie';
-import { useCallback, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useBlux } from '@bluxcc/react';
 
 import { Pages } from '@/constants/pages';
 import authRequest from '@/services/authRequest';
 import { readBluxSessionToken } from '@/utils/bluxAuth';
 import { MODAL_CLOSE_DURATION_MS } from '@/constants/values';
-import { CustomResponse, ErrorMsg, HttpStatusCode } from '@/constants/types';
+import { ErrorMsg, HttpStatusCode } from '@/constants/types';
 
 type UseBluxWagentAuthOptions = {
   remember?: boolean;
@@ -46,26 +45,22 @@ const messageFrom = (error: unknown) => {
 
 const useBluxWagentAuth = ({ remember = true }: UseBluxWagentAuthOptions = {}) => {
   const { login, isReady, isAuthenticated, user } = useBlux();
-  const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [response, setResponse] = useState<CustomResponse>({
-    status: '',
-    title: '',
-    message: '',
-  });
+  const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const timer = setTimeout(() => setIsOpen(false), MODAL_CLOSE_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
 
   const handleCloseModal = () => {
     setIsOpen(false);
   };
 
-  const fail = useCallback((message: string) => {
-    setResponse({ status: 'error', title: 'Login failed', message });
-    setIsOpen(true);
-    setTimeout(() => setIsOpen(false), MODAL_CLOSE_DURATION_MS);
-  }, []);
-
-  const authenticate = useCallback(async () => {
+  const authenticate = async () => {
     if (!isReady || isBusy) {
       return;
     }
@@ -79,32 +74,25 @@ const useBluxWagentAuth = ({ remember = true }: UseBluxWagentAuthOptions = {}) =
 
       const bluxToken = readBluxSessionToken();
       if (!bluxToken) {
-        fail('Blux did not return a session. Try signing in again.');
-        return;
+        throw new Error('Blux did not return a session. Try signing in again.');
       }
 
       const { data, response: apiResponse } = await authRequest(bluxToken);
       const token = (data.result as { token?: string } | undefined)?.token;
 
       if (!token || apiResponse.status !== HttpStatusCode.OK) {
-        fail(ErrorMsg.AUTH_FAILED);
-        return;
+        throw new Error(ErrorMsg.AUTH_FAILED);
       }
 
       persistToken(token, remember);
-      setResponse({
-        status: 'success',
-        title: 'Login successful',
-        message: 'You are in. Redirecting to your dashboard.',
-      });
-      setIsOpen(true);
-      setTimeout(() => {
-        handleCloseModal();
-        router.push(Pages.DASHBOARD);
-      }, MODAL_CLOSE_DURATION_MS);
+      // A document navigation makes middleware check the new session cookie.
+      window.location.replace(Pages.DASHBOARD);
     } catch (error: unknown) {
       const status = (error as { response?: { status?: number } } | undefined)?.response?.status;
-      let message = error instanceof TypeError ? 'Could not reach Wagent. Please try again.' : messageFrom(error);
+      let message =
+        error instanceof TypeError
+          ? 'Could not reach Wagent. Please try again.'
+          : messageFrom(error);
 
       if (status === HttpStatusCode.BadRequest) {
         message = ErrorMsg.INVALID_CREDENTIALS;
@@ -119,18 +107,18 @@ const useBluxWagentAuth = ({ remember = true }: UseBluxWagentAuthOptions = {}) =
         message = status === HttpStatusCode.Unauthorized ? ErrorMsg.WALLET_NOT_VERIFIED : message;
       }
 
-      fail(message);
-    } finally {
+      setErrorMessage(message);
+      setIsOpen(true);
       setIsBusy(false);
     }
-  }, [fail, isAuthenticated, isBusy, isReady, login, remember, router, user]);
+  };
 
   return {
     authenticate,
     isReady,
     isBusy,
     isOpen,
-    response,
+    errorMessage,
     handleCloseModal,
   };
 };

@@ -9,9 +9,10 @@ import CLoadingModal from '@/components/CLoadingModal';
 
 const SignInForm = () => {
   const [isRememberChecked, setIsRememberChecked] = useState(true);
-  const { authenticate, isReady, isBusy, isOpen, response, handleCloseModal } = useBluxWagentAuth({
-    remember: isRememberChecked,
-  });
+  const { authenticate, isReady, isBusy, isOpen, errorMessage, handleCloseModal } =
+    useBluxWagentAuth({
+      remember: isRememberChecked,
+    });
 
   return (
     <>
@@ -20,8 +21,8 @@ const SignInForm = () => {
           <div className="my-4 space-y-3">
             <p className="text-2xl font-medium text-darkGreen select-none">Continue with Blux</p>
             <p className="text-sm text-smokyBlue leading-6">
-              New and returning stores use the same Blux login. Your Stellar address comes from
-              Blux and is used for withdrawals.
+              New and returning stores use the same Blux login. Your Stellar address comes from Blux
+              and is used for withdrawals.
             </p>
           </div>
 
@@ -48,12 +49,11 @@ const SignInForm = () => {
 
       <CLoadingModal
         isOpen={isOpen}
-        title={response.title}
+        title={isOpen ? 'Login failed' : ''}
         onClose={handleCloseModal}
         className="!w-[400px] mobile:!w-[310px]"
-        description={response.message}
-        failed={response.status === 'error'}
-        success={response.status === 'success'}
+        description={isOpen ? errorMessage : undefined}
+        failed={isOpen}
       />
     </>
   );

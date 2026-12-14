@@ -1,7 +1,5 @@
 'use client';
 
-import React, { useState } from 'react';
-
 import CCard from '@/components/CCard';
 import CPageCard from '@/components/CPageCard';
 import CBarChart from '@/components/Charts/CBarChart';
@@ -10,45 +8,32 @@ import HistoryItem from '@/containers/HistoryContainer/HistoryItem';
 import RevenueChart from '@/containers/DashboardContainer/RevenueChart';
 import DonutChartContainer from '@/containers/DashboardContainer/DonutChart';
 import { HistoryListHeader } from '@/containers/HistoryContainer/ListHeader';
-import generateChartData from '@/containers/ChartTimeStamps/generateChartData';
-
-import { BasicOptionType, CBarChartType, UserDataProps } from '@/models';
+import { UserDataProps } from '@/models';
 
 const DashboardContainer = ({ txs }: UserDataProps) => {
-  const [CBarChartData, setCBarChartData] = useState<CBarChartType[]>(generateChartData('1d'));
-
-  const handleChartTimeStampsChange = (e: BasicOptionType<string>) => {
-    setCBarChartData(generateChartData(e.value));
-  };
-
   return (
     <CPageCard title="Dashboard" className="overflow-y-auto">
       <div className="flex mb-[15px] space-x-4 w-full mobile:flex-col mobile:space-x-0 mobile:space-y-2">
-        <RevenueChart title="Total Revenue" amount="32331.93" percentage={12.31} />
-        <RevenueChart
-          title="Monthly Revenue"
-          amount="4312.23"
-          percentage={28.31}
-          summaryText="25 Active Streams"
-        />
-        <RevenueChart title="Monthly Growth" amount="3233193" percentage={-12.31} />
+        <RevenueChart title="Total Revenue" />
+        <RevenueChart title="Monthly Revenue" />
+        <RevenueChart title="Monthly Growth" />
       </div>
       <div
-        className="flex space-x-4 h-[286px] w-full mobile:h-full justify-between
+        className="flex space-x-4 h-[286px] w-full mobile:h-auto justify-between
         mobile:justify-center mobile:flex-col mobile:space-x-0 mobile:space-y-3 overflow-hidden"
       >
         <div className="h-full xxl:w-[30%] lg:!w-[50%] desktop:w-[55%]">
-          <DonutChartContainer />
+          <DonutChartContainer data={[]} />
         </div>
         <CCard
           label="Revenue Chart"
-          className="h-full w-full xxl:w-[65%] xl:!w-4/5 px-4 py-6 mobile:w-full lg:w-[66%] mobile:overflow-x-auto relative"
+          className="relative flex h-[286px] w-full flex-col xxl:w-[65%] xl:!w-4/5 px-4 py-6 lg:w-[66%]"
           borderColor="#E4E7EC"
         >
-          <div className="w-[50%] absolute top-4 right-4">
-            <ChartTimeStamps onChange={handleChartTimeStampsChange} />
+          <div className="mt-3 sm:absolute sm:right-4 sm:top-4 sm:mt-0 sm:w-1/2">
+            <ChartTimeStamps />
           </div>
-          <CBarChart data={CBarChartData} />
+          <CBarChart data={[]} />
         </CCard>
       </div>
       <div className="mt-5 overflow-hidden">

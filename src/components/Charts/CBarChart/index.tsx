@@ -43,6 +43,14 @@ const CBarChart = ({ data }: CBarChartProp) => {
     return null;
   };
 
+  if (data.length === 0) {
+    return (
+      <p className="flex flex-1 items-center justify-center text-sm text-smokyBlue">
+        No revenue data yet
+      </p>
+    );
+  }
+
   const maxRevenue = Math.max(...data.map((item) => item.amount));
 
   return (

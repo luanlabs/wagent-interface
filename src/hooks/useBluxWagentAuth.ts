@@ -68,16 +68,17 @@ const useBluxWagentAuth = ({ remember = true }: UseBluxWagentAuthOptions = {}) =
     setIsBusy(true);
 
     try {
-      if (!(isAuthenticated && user?.address)) {
-        await login();
-      }
-
+      const sessionUser = isAuthenticated && user?.address ? user : await login();
       const bluxToken = readBluxSessionToken();
+
       if (!bluxToken) {
         throw new Error('Blux did not return a session. Try signing in again.');
       }
 
-      const { data, response: apiResponse } = await authRequest(bluxToken);
+      const connectedWalletAddress =
+        sessionUser.authMethod === 'wallet' ? sessionUser.address : undefined;
+
+      const { data, response: apiResponse } = await authRequest(bluxToken, connectedWalletAddress);
       const token = (data.result as { token?: string } | undefined)?.token;
 
       if (!token || apiResponse.status !== HttpStatusCode.OK) {

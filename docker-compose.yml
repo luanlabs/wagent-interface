@@ -18,4 +18,4 @@ services:
     image: wagent-interface:latest
     restart: unless-stopped
     ports:
-      - '3003:3003'
+      - '127.0.0.1:3005:3003'

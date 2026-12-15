@@ -1,6 +1,8 @@
 'use client';
 
+import TestPayment from './TestPayment';
 import CCard from '@/components/CCard';
+import { UserDataProps } from '@/models';
 import CPageCard from '@/components/CPageCard';
 import CBarChart from '@/components/Charts/CBarChart';
 import ChartTimeStamps from '@/containers/ChartTimeStamps';
@@ -8,11 +10,11 @@ import HistoryItem from '@/containers/HistoryContainer/HistoryItem';
 import RevenueChart from '@/containers/DashboardContainer/RevenueChart';
 import DonutChartContainer from '@/containers/DashboardContainer/DonutChart';
 import { HistoryListHeader } from '@/containers/HistoryContainer/ListHeader';
-import { UserDataProps } from '@/models';
 
-const DashboardContainer = ({ txs }: UserDataProps) => {
+const DashboardContainer = ({ user, txs }: UserDataProps): React.JSX.Element => {
   return (
     <CPageCard title="Dashboard" className="overflow-y-auto">
+      <TestPayment apiKey={user.apiKey} tokens={user.tokens} />
       <div className="flex mb-[15px] space-x-4 w-full mobile:flex-col mobile:space-x-0 mobile:space-y-2">
         <RevenueChart title="Total Revenue" />
         <RevenueChart title="Monthly Revenue" />
